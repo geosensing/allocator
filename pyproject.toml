@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "allocator"
 dynamic = ["version"]
-description = "Modern Python package for geographic task allocation, clustering, and routing optimization"
+description = "Plan field visits in Python: divide locations into balanced zones, find short routes, and assign them to workers"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -120,7 +120,7 @@ Documentation = "https://geosensing.github.io/allocator/"
 Repository = "https://github.com/geosensing/allocator.git"
 "Bug Reports" = "https://github.com/geosensing/allocator/issues"
 "Source Code" = "https://github.com/geosensing/allocator"
-Changelog = "https://github.com/geosensing/allocator/blob/main/CHANGELOG.md"
+Changelog = "https://github.com/geosensing/allocator/blob/master/CHANGELOG.md"
 
 [project.scripts]
 allocator = "allocator.cli.main:cli"
