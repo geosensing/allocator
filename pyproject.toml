@@ -80,8 +80,8 @@ geo = [
 
 # Development dependencies
 dev = [
-    "ruff>=0.17.7",              # Modern linting and formatting
-    "mypy>=1.5.0",              # Type checking
+    "ruff>=0.17.8",              # Modern linting and formatting
+    "mypy>=2.5.0",              # Type checking
     "black>=23.0.0",            # Code formatting
     "isort>=5.12.0",            # Import sorting
     "pre-commit>=3.0.0",        # Git hooks
@@ -95,13 +95,13 @@ test = [
     "pytest-cov>=4.1.0",
     "pytest-xdist>=3.9.0",      # Parallel testing
     "coverage>=7.2.0",
-    "hypothesis>=6.173.3",       # Property-based testing
+    "hypothesis>=6.177.1",       # Property-based testing
 ]
 docs = [
     "sphinx>=7.0.0",
     "furo>=2023.9.10",          # Modern Sphinx theme
-    "myst-parser>=2.0.0",       # Markdown support
-    "linkify-it-py>=2.2.1",     # Required for MyST linkify extension
+    "myst-parser>=5.2.1",       # Markdown support
+    "linkify-it-py>=2.2.3",     # Required for MyST linkify extension
     "sphinx-autodoc-typehints>=1.24.0",
     "sphinx-design>=0.5.0",     # Modern design components
 ]
@@ -287,8 +287,8 @@ version-file = "allocator/_version.py"
 dev = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
-    "ruff>=0.17.7",
-    "mypy>=1.0",
+    "ruff>=0.17.8",
+    "mypy>=2.5.0",
     "deptry>=0.12.0",
     "vulture>=2.10",
     # Stubs mypy needs. These used to be installed ad hoc in the lint job, which
