@@ -197,11 +197,10 @@ def assign_to_closest(
     result_df = points_df.copy()
     result_df["assigned_worker"] = labels
 
-    # Add worker info
-    for i, label in enumerate(labels):
-        worker_row = workers_df.iloc[label]
-        for col in workers_df.columns:
-            result_df.loc[i, f"worker_{col}"] = worker_row[col]
+    # Assign by position since point index labels may be non-consecutive.
+    if len(labels):
+        for col, values in workers_df.iloc[labels].items():
+            result_df[f"worker_{col}"] = values.array
 
     return SortResult(
         data=result_df,
