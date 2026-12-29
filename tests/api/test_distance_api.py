@@ -58,6 +58,30 @@ class TestDistanceAPI(unittest.TestCase):
             all(0 <= assignment < len(self.array_centers) for assignment in assignments)
         )
 
+    def test_distance_assignment_keeps_worker_details_with_each_point(self):
+        """Check worker details on points with reordered or repeated index labels."""
+        for index in ([1, 0], ["survey", "survey"]):
+            with self.subTest(index=index):
+                points = self.points.iloc[[0, 3]].copy()
+                points.index = index
+
+                result = distance_assignment(points, self.centers)
+
+                self.assertEqual(result.data.index.tolist(), index)
+                self.assertEqual(result.data["assigned_worker"].tolist(), [0, 1])
+                self.assertEqual(result.data["worker_center_id"].tolist(), ["C1", "C2"])
+
+    def test_distance_assignment_does_not_restore_filtered_out_points(self):
+        """Check that points dropped for invalid coordinates stay out of the result."""
+        points = self.points.iloc[[0, 1, 3]].copy()
+        points.loc[1, "longitude"] = np.nan
+
+        result = distance_assignment(points, self.centers)
+
+        self.assertEqual(result.data.index.tolist(), [0, 3])
+        self.assertEqual(result.data["point_id"].tolist(), ["P1", "P4"])
+        self.assertEqual(result.data["worker_center_id"].tolist(), ["C1", "C2"])
+
     def test_distance_assignment_different_metrics(self):
         """Test distance assignment with different distance metrics."""
         for distance in ["euclidean", "haversine"]:
