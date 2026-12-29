@@ -7,7 +7,7 @@ name = "allocator"
 dynamic = ["version"]
 description = "Plan field visits in Python: divide locations into balanced zones, find short routes, and assign them to workers"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 license = "MIT"
 authors = [
     {name = "Suriyan Laohaprapanon", email = "suriyant@gmail.com"},
@@ -26,9 +26,8 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3 :: Only",
     "Topic :: Scientific/Engineering :: Information Analysis",
     "Topic :: Scientific/Engineering :: GIS",
@@ -152,7 +151,7 @@ exclude_lines = [
 
 # Ruff configuration - Modern Python linter and formatter
 [tool.ruff]
-target-version = "py311"
+target-version = "py313"
 line-length = 100
 extend-exclude = ["allocator/_version.py"]
 
@@ -185,7 +184,7 @@ indent-style = "space"
 # Black configuration
 [tool.black]
 line-length = 100
-target-version = ['py311', 'py312', 'py313']
+target-version = ['py313', 'py314']
 skip-string-normalization = false
 
 # isort configuration  
@@ -197,7 +196,7 @@ known_first_party = ["allocator"]
 
 # mypy configuration
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.13"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
