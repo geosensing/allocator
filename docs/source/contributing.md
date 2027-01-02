@@ -5,7 +5,7 @@ Thank you for your interest in contributing to allocator! This guide will help y
 ## Development Setup
 
 ### Prerequisites
-- Python 3.11 or higher
+- Python 3.14 or higher
 - Git
 - UV (recommended) or pip
 

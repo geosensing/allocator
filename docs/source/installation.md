@@ -241,7 +241,7 @@ uv sync --all-extras
 
 ```bash
 # Run allocator in Docker container
-docker run --rm -v $(pwd):/data python:3.11 bash -c "
+docker run --rm -v $(pwd):/data python:3.14-slim bash -c "
     pip install allocator &&
     cd /data &&
     allocator --help
@@ -251,7 +251,7 @@ docker run --rm -v $(pwd):/data python:3.11 bash -c "
 ### Custom Dockerfile
 
 ```dockerfile
-FROM python:3.11-slim
+FROM python:3.14-slim
 
 # Install allocator with all features
 RUN pip install allocator[all]
