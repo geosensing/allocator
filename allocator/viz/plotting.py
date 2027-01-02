@@ -2,25 +2,26 @@
 Visualization utilities for allocator package.
 """
 
+from typing import TYPE_CHECKING, cast
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib import colors
 
+if TYPE_CHECKING:
+    from folium import Map
+
 try:
     import folium
     from folium import plugins
-
-    HAS_FOLIUM = True
 except ImportError:
-    HAS_FOLIUM = False
+    folium = plugins = None
 
 try:
     import polyline
-
-    HAS_POLYLINE = True
 except ImportError:
-    HAS_POLYLINE = False
+    polyline = None
 
 
 def plot_clusters(
@@ -41,11 +42,14 @@ def plot_clusters(
         title: Plot title
         save_path: Path to save plot (optional)
         show: Whether to display plot
+
+    Raises:
+        ValueError: A longitude or latitude column is missing.
     """
     # Convert DataFrame to numpy array if needed
     if isinstance(data, pd.DataFrame):
         if "longitude" in data.columns and "latitude" in data.columns:
-            X = data[["longitude", "latitude"]].values
+            X = data[["longitude", "latitude"]].to_numpy()
         else:
             raise ValueError("DataFrame must contain 'longitude' and 'latitude' columns")
     else:
@@ -99,13 +103,16 @@ def plot_assignments(
         title: Plot title
         save_path: Path to save plot (optional)
         show: Whether to display plot
+
+    Raises:
+        ValueError: The assigned_points column is missing.
     """
 
     if "assigned_points" not in data.columns:
         raise ValueError("DataFrame must contain 'assigned_points' column")
 
-    X = data[["longitude", "latitude"]].values
-    labels = data["assigned_points"].values - 1  # Convert to 0-based indexing
+    X = data[["longitude", "latitude"]].to_numpy()
+    labels = data["assigned_points"].to_numpy() - 1  # Convert to 0-based indexing
 
     # Use the main cluster plotting function
     plot_clusters(X, labels, centroids=None, title=title, save_path=save_path, show=show)
@@ -138,6 +145,7 @@ def plot_route(
     ax.scatter(route_points[:, 0], route_points[:, 1], c="red", s=50, zorder=5)
 
     # Plot route
+
     ordered_points = route_points[route_order]
     # Add return to start
     route_x = np.append(ordered_points[:, 0], ordered_points[0, 0])
@@ -219,47 +227,15 @@ def plot_clusters_on_axis(ax, data: np.ndarray, labels: np.ndarray, title: str =
     ax.grid(True, alpha=0.3)
 
 
-def plot_clusters_interactive(
-    data: np.ndarray | pd.DataFrame,
-    labels: np.ndarray,
-    centroids: np.ndarray | None = None,
-    title: str = "Interactive Clustering Results",
-    save_path: str | None = None,
-    tiles: str = "CartoDB positron",
-) -> folium.Map:
-    """
-    Create an interactive map visualization of clustering results using folium.
+def _add_map_html(m: Map, html: str) -> None:
+    """Attach an HTML overlay to the figure that owns the map."""
+    from folium import Element, Figure
 
-    Args:
-        data: Data points as numpy array [n, 2] with [lon, lat] or DataFrame with longitude, latitude
-        labels: Cluster assignments for each point
-        centroids: Optional cluster centers as numpy array [k, 2]
-        title: Map title (shown as map title)
-        save_path: Path to save HTML file (optional)
-        tiles: Map tile provider. Options: "CartoDB positron" (default, light),
-            "CartoDB dark_matter" (dark), "OpenStreetMap"
+    cast(Figure, m.get_root()).html.add_child(Element(html))
 
-    Returns:
-        Folium map object that can be displayed in Jupyter or saved to HTML
 
-    Raises:
-        ImportError: If folium is not installed
-    """
-    if not HAS_FOLIUM:
-        raise ImportError(
-            "folium is required for interactive visualization. "
-            "Install it with: pip install 'allocator[geo]'"
-        )
-
-    # Convert DataFrame to numpy array if needed
-    if isinstance(data, pd.DataFrame):
-        if "longitude" in data.columns and "latitude" in data.columns:
-            X = data[["longitude", "latitude"]].values
-        else:
-            raise ValueError("DataFrame must contain 'longitude' and 'latitude' columns")
-    else:
-        X = data
-
+def _map_view(X: np.ndarray) -> tuple[list[float], int]:
+    """Choose a starting center and zoom from longitude and latitude bounds."""
     # Calculate map center and zoom
     center_lat = X[:, 1].mean()
     center_lon = X[:, 0].mean()
@@ -279,8 +255,53 @@ def plot_clusters_interactive(
     else:
         zoom_start = 8
 
-    # Create base map
-    m = folium.Map(location=[center_lat, center_lon], zoom_start=zoom_start, tiles=tiles)
+    return [center_lat, center_lon], zoom_start
+
+
+def plot_clusters_interactive(
+    data: np.ndarray | pd.DataFrame,
+    labels: np.ndarray,
+    centroids: np.ndarray | None = None,
+    title: str = "Interactive Clustering Results",
+    save_path: str | None = None,
+    tiles: str = "CartoDB positron",
+) -> Map:
+    """
+    Create an interactive map visualization of clustering results using folium.
+
+    Args:
+        data: Data points as numpy array [n, 2] with [lon, lat] or DataFrame with longitude, latitude
+        labels: Cluster assignments for each point
+        centroids: Optional cluster centers as numpy array [k, 2]
+        title: Map title (shown as map title)
+        save_path: Path to save HTML file (optional)
+        tiles: Map tile provider. Options: "CartoDB positron" (default, light),
+            "CartoDB dark_matter" (dark), "OpenStreetMap"
+
+    Returns:
+        Folium map object that can be displayed in Jupyter or saved to HTML
+
+    Raises:
+        ImportError: If folium is not installed
+        ValueError: If the coordinates are missing.
+    """
+    if folium is None or plugins is None:
+        raise ImportError(
+            "folium is required for interactive visualization. "
+            "Install it with: pip install 'allocator[geo]'"
+        )
+
+    # Convert DataFrame to numpy array if needed
+    if isinstance(data, pd.DataFrame):
+        if "longitude" in data.columns and "latitude" in data.columns:
+            X = data[["longitude", "latitude"]].to_numpy()
+        else:
+            raise ValueError("DataFrame must contain 'longitude' and 'latitude' columns")
+    else:
+        X = data
+
+    center, zoom_start = _map_view(X)
+    m = folium.Map(location=center, zoom_start=zoom_start, tiles=tiles)
 
     # Color palette for clusters
     n_clusters = len(np.unique(labels))
@@ -351,7 +372,7 @@ def plot_clusters_interactive(
         legend_html += f"<p>... and {n_clusters - 8} more</p>"
 
     legend_html += "</div>"
-    m.get_root().html.add_child(folium.Element(legend_html))
+    _add_map_html(m, legend_html)
 
     # Add fullscreen button
     plugins.Fullscreen().add_to(m)
@@ -370,7 +391,7 @@ def plot_route_interactive(
     title: str = "Interactive Route",
     save_path: str | None = None,
     tiles: str = "CartoDB positron",
-) -> folium.Map:
+) -> Map:
     """
     Create an interactive map visualization of TSP/routing results using folium.
 
@@ -389,7 +410,7 @@ def plot_route_interactive(
     Raises:
         ImportError: If folium is not installed
     """
-    if not HAS_FOLIUM:
+    if folium is None or plugins is None:
         raise ImportError(
             "folium is required for interactive route visualization. "
             "Install it with: pip install 'allocator[geo]'"
@@ -398,29 +419,11 @@ def plot_route_interactive(
     if route_order is None:
         route_order = list(range(len(route_points)))
 
-    # Calculate map center and bounds
-    center_lat = route_points[:, 1].mean()
-    center_lon = route_points[:, 0].mean()
-
-    lat_range = route_points[:, 1].max() - route_points[:, 1].min()
-    lon_range = route_points[:, 0].max() - route_points[:, 0].min()
-    max_range = max(lat_range, lon_range)
-
-    # Estimate zoom level
-    if max_range < 0.01:
-        zoom_start = 14
-    elif max_range < 0.1:
-        zoom_start = 12
-    elif max_range < 1.0:
-        zoom_start = 10
-    else:
-        zoom_start = 8
-
-    # Create base map
-    m = folium.Map(location=[center_lat, center_lon], zoom_start=zoom_start, tiles=tiles)
+    center, zoom_start = _map_view(route_points)
+    m = folium.Map(location=center, zoom_start=zoom_start, tiles=tiles)
 
     # Add route line
-    if route_geometry and HAS_POLYLINE:
+    if route_geometry and polyline is not None:
         # Decode polyline geometry from routing API
         try:
             decoded_coords = polyline.decode(route_geometry)
@@ -481,7 +484,7 @@ def plot_route_interactive(
     <p><span style="color:red;">●</span> End Point</p>
     </div>
     """
-    m.get_root().html.add_child(folium.Element(info_html))
+    _add_map_html(m, info_html)
 
     # Add fullscreen button
     plugins.Fullscreen().add_to(m)
@@ -493,10 +496,10 @@ def plot_route_interactive(
     return m
 
 
-def _add_straight_line_route(
-    m: folium.Map, route_points: np.ndarray, route_order: list[int]
-) -> None:
+def _add_straight_line_route(m: Map, route_points: np.ndarray, route_order: list[int]) -> None:
     """Add straight line connections between route points."""
+    import folium
+
     ordered_points = route_points[route_order]
 
     # Create route coordinates including return to start
@@ -532,6 +535,7 @@ def _calculate_route_distance(route_points: np.ndarray, route_order: list[int]) 
         return c * r
 
     total_distance = 0.0
+
     ordered_points = route_points[route_order]
 
     # Calculate distances between consecutive points

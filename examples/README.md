@@ -208,16 +208,13 @@ uv run allocator cluster kmeans examples/inputs/delhi-roads-1k.csv --n-clusters 
 import allocator
 import pandas as pd
 
-# Load real road data  
-roads = pd.read_csv('examples/inputs/delhi-roads-1k.csv')
-points = pd.DataFrame({
-    'longitude': roads['start_long'],
-    'latitude': roads['start_lat']  
-})
+# Load real road data
+roads = pd.read_csv("examples/inputs/delhi-roads-1k.csv")
+points = pd.DataFrame({"longitude": roads["start_long"], "latitude": roads["start_lat"]})
 
 # Production-ready analysis
-clusters = allocator.cluster(points, n_clusters=5, distance='haversine')
-route = allocator.shortest_path(points.head(10), method='ortools')
+clusters = allocator.cluster(points, n_clusters=5, distance="haversine")
+route = allocator.shortest_path(points.head(10), method="ortools")
 ```
 
 ### CLI Integration
@@ -235,9 +232,10 @@ done
 ```python
 # Load analysis results for dashboard
 import json
-with open('examples/outputs/latest/comparisons/data/analysis_summary.json') as f:
+
+with open("examples/outputs/latest/comparisons/data/analysis_summary.json") as f:
     metrics = json.load(f)
-    
+
 # Display in web dashboard, monitoring system, etc.
 ```
 

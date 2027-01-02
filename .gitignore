@@ -157,7 +157,6 @@ Thumbs.db
 
 # Project specific
 /allocator/kahip/
-allocator/_version.py
 *.csv
 *.png
 *.svg

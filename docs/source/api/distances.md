@@ -51,19 +51,18 @@ import pandas as pd
 import allocator
 
 # Geographic locations
-locations = pd.DataFrame({
-    'longitude': [100.5, 100.6, 100.7],
-    'latitude': [13.7, 13.8, 13.9],
-})
-
-# Calculate distance matrix
-distances = allocator.get_distance_matrix(
-    data=locations,
-    method='haversine'
+locations = pd.DataFrame(
+    {
+        "longitude": [100.5, 100.6, 100.7],
+        "latitude": [13.7, 13.8, 13.9],
+    }
 )
 
+# Calculate distance matrix
+distances = allocator.get_distance_matrix(data=locations, method="haversine")
+
 print(f"Distance matrix shape: {distances.shape}")
-print(f"Distance from point 0 to point 1: {distances[0,1]:.2f}km")
+print(f"Distance from point 0 to point 1: {distances[0, 1]:.2f}km")
 ```
 
 ### Performance Comparison
@@ -71,7 +70,7 @@ print(f"Distance from point 0 to point 1: {distances[0,1]:.2f}km")
 ```python
 import time
 
-methods = ['euclidean', 'haversine']
+methods = ["euclidean", "haversine"]
 for method in methods:
     start = time.time()
     distances = allocator.get_distance_matrix(locations, method=method)
@@ -90,7 +89,7 @@ for method in methods:
 
 ```python
 # Fast approximate distances
-distances = allocator.get_distance_matrix(data, method='euclidean')
+distances = allocator.get_distance_matrix(data, method="euclidean")
 ```
 
 ### Haversine Distance  
@@ -102,7 +101,7 @@ distances = allocator.get_distance_matrix(data, method='euclidean')
 
 ```python
 # Accurate geographic distances
-distances = allocator.get_distance_matrix(data, method='haversine')
+distances = allocator.get_distance_matrix(data, method="haversine")
 ```
 
 ### OSRM Driving Distance
@@ -114,7 +113,7 @@ distances = allocator.get_distance_matrix(data, method='haversine')
 
 ```python
 # Realistic driving distances
-distances = allocator.get_distance_matrix(data, method='osrm')
+distances = allocator.get_distance_matrix(data, method="osrm")
 ```
 
 ### Google Maps Distance
@@ -126,11 +125,7 @@ distances = allocator.get_distance_matrix(data, method='osrm')
 
 ```python
 # High-quality driving distances (requires API key)
-distances = allocator.get_distance_matrix(
-    data, 
-    method='googlemaps',
-    api_key='your_api_key'
-)
+distances = allocator.get_distance_matrix(data, method="googlemaps", api_key="your_api_key")
 ```
 
 ## API Configuration
@@ -139,9 +134,7 @@ distances = allocator.get_distance_matrix(
 ```python
 # Custom OSRM server
 distances = allocator.get_distance_matrix(
-    data,
-    method='osrm',
-    osrm_url='http://your-osrm-server:5000'
+    data, method="osrm", osrm_url="http://your-osrm-server:5000"
 )
 ```
 
@@ -149,9 +142,10 @@ distances = allocator.get_distance_matrix(
 ```python
 # Google Maps with API key
 import os
-os.environ['GOOGLEMAPS_API_KEY'] = 'your_api_key'
 
-distances = allocator.get_distance_matrix(data, method='googlemaps')
+os.environ["GOOGLEMAPS_API_KEY"] = "your_api_key"
+
+distances = allocator.get_distance_matrix(data, method="googlemaps")
 ```
 
 ## Return Format
@@ -177,24 +171,24 @@ Distance methods are used automatically by other allocator functions:
 
 ```python
 # Clustering with specific distance method
-clusters = allocator.cluster(data, distance='haversine')
+clusters = allocator.cluster(data, distance="haversine")
 
-# Routing with specific distance method  
-route = allocator.shortest_path(data, distance='euclidean')
+# Routing with specific distance method
+route = allocator.shortest_path(data, distance="euclidean")
 
 # Assignment with specific distance method
-assignments = allocator.assign(points, workers, distance='osrm')
+assignments = allocator.assign(points, workers, distance="osrm")
 ```
 
 ## Error Handling
 
 ```python
 try:
-    distances = allocator.get_distance_matrix(data, method='googlemaps')
+    distances = allocator.get_distance_matrix(data, method="googlemaps")
 except Exception as e:
     print(f"API error: {e}")
     # Fallback to local method
-    distances = allocator.get_distance_matrix(data, method='haversine')
+    distances = allocator.get_distance_matrix(data, method="haversine")
 ```
 
 ## Advanced Usage
@@ -207,6 +201,7 @@ def custom_manhattan_distance(data):
     # ... custom implementation ...
     pass
 
+
 # Use custom function with clustering
 clusters = allocator.cluster(data, distance=custom_manhattan_distance)
 ```
@@ -218,11 +213,11 @@ def batch_distance_matrix(data, chunk_size=100):
     """Calculate distance matrix in batches."""
     n = len(data)
     distances = np.zeros((n, n))
-    
+
     for i in range(0, n, chunk_size):
-        chunk = data.iloc[i:i+chunk_size]
+        chunk = data.iloc[i : i + chunk_size]
         chunk_distances = allocator.get_distance_matrix(chunk)
-        distances[i:i+len(chunk), i:i+len(chunk)] = chunk_distances
-    
+        distances[i : i + len(chunk), i : i + len(chunk)] = chunk_distances
+
     return distances
 ```

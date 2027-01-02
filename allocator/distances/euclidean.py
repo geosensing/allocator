@@ -17,8 +17,8 @@ def latlon2xy(lat: float, lon: float) -> list[float]:
     """Transform lat/lon to UTM coordinate
 
     Args:
-        lat (float): WGS latitude
-        lon (float): WGS longitude
+        lat: WGS latitude
+        lon: WGS longitude
 
     Returns:
         [x, y]: UTM x, y coordinate
@@ -35,10 +35,10 @@ def xy2latlog(
     """Transform x, y coordinate to lat/lon coordinate
 
     Args:
-        x (float): UTM x coordinate
-        y (float): UTM y coordinate
-        zone_number (int): UTM zone number
-        zone_letter (str, optional): UTM zone letter. Defaults to None.
+        x: UTM x coordinate
+        y: UTM y coordinate
+        zone_number: UTM zone number
+        zone_letter: UTM zone letter. Defaults to None.
 
     Returns:
         (lat, lon): WGS latitude, longitude

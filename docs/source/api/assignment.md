@@ -5,7 +5,7 @@ Assign geographic points to closest workers, centers, or service locations.
 ## Main Functions
 
 ```{eval-rst}
-.. autofunction:: allocator.assign
+.. autofunction:: allocator.assign_to_closest
 ```
 
 ## Core Assignment Module
@@ -26,25 +26,21 @@ import pandas as pd
 import allocator
 
 # Customer locations
-customers = pd.DataFrame({
-    'longitude': [100.5, 100.6, 100.7, 100.8],
-    'latitude': [13.7, 13.8, 13.9, 14.0],
-    'customer_id': ['C1', 'C2', 'C3', 'C4']
-})
+customers = pd.DataFrame(
+    {
+        "longitude": [100.5, 100.6, 100.7, 100.8],
+        "latitude": [13.7, 13.8, 13.9, 14.0],
+        "customer_id": ["C1", "C2", "C3", "C4"],
+    }
+)
 
-# Service centers  
-centers = pd.DataFrame({
-    'longitude': [100.55, 100.75],
-    'latitude': [13.75, 13.85], 
-    'center_id': ['North', 'South']
-})
+# Service centers
+centers = pd.DataFrame(
+    {"longitude": [100.55, 100.75], "latitude": [13.75, 13.85], "center_id": ["North", "South"]}
+)
 
 # Assign customers to closest centers
-assignments = allocator.assign(
-    points=customers,
-    workers=centers,
-    distance='haversine'
-)
+assignments = allocator.assign(points=customers, workers=centers, distance="haversine")
 
 print("Assignment results:")
 for _, row in assignments.iterrows():
@@ -55,27 +51,29 @@ for _, row in assignments.iterrows():
 
 ```python
 # Centers with capacity limits
-centers_with_capacity = pd.DataFrame({
-    'longitude': [100.55, 100.75],
-    'latitude': [13.75, 13.85],
-    'center_id': ['North', 'South'],
-    'capacity': [2, 2]  # Maximum assignments per center
-})
+centers_with_capacity = pd.DataFrame(
+    {
+        "longitude": [100.55, 100.75],
+        "latitude": [13.75, 13.85],
+        "center_id": ["North", "South"],
+        "capacity": [2, 2],  # Maximum assignments per center
+    }
+)
 
 # Assign with capacity constraints
 assignments = allocator.assign(
     points=customers,
     workers=centers_with_capacity,
-    distance='haversine',
-    capacity_column='capacity'
+    distance="haversine",
+    capacity_column="capacity",
 )
 
 # Check capacity utilization
-for center in centers_with_capacity['center_id']:
-    assigned = assignments[assignments['center_id'] == center]
-    capacity = centers_with_capacity[
-        centers_with_capacity['center_id'] == center
-    ]['capacity'].iloc[0]
+for center in centers_with_capacity["center_id"]:
+    assigned = assignments[assignments["center_id"] == center]
+    capacity = centers_with_capacity[centers_with_capacity["center_id"] == center]["capacity"].iloc[
+        0
+    ]
     print(f"{center}: {len(assigned)}/{capacity} capacity used")
 ```
 
@@ -150,5 +148,5 @@ assignments = allocator.assign(incidents, fire_stations)
 ### Logistics Optimization
 ```python
 # Assign deliveries to distribution centers
-logistics = allocator.assign(deliveries, warehouses, capacity_column='daily_capacity')
+logistics = allocator.assign(deliveries, warehouses, capacity_column="daily_capacity")
 ```

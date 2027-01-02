@@ -2,6 +2,8 @@
 Pure routing/TSP algorithm implementations.
 """
 
+from typing import cast
+
 import googlemaps
 import networkx as nx
 import numpy as np
@@ -9,6 +11,7 @@ import requests
 from ortools.constraint_solver import pywrapcp, routing_enums_pb2
 
 from ..distances import get_distance_matrix
+from ..distances.external_apis import _DistanceClient
 
 
 def solve_tsp_ortools(
@@ -24,6 +27,9 @@ def solve_tsp_ortools(
 
     Returns:
         (total_distance, route) tuple
+
+    Raises:
+        ValueError: No points were provided or the distance matrix is unavailable.
     """
     # Check for empty data
     if len(points) == 0:
@@ -98,6 +104,9 @@ def solve_tsp_christofides(
 
     Returns:
         (total_distance, route) tuple
+
+    Raises:
+        ValueError: The distance matrix is unavailable.
     """
     # networkx's own approximation, not the Christofides package on PyPI. That
     # package is Python 2 source -- importing it raises SyntaxError on `print
@@ -152,6 +161,9 @@ def solve_tsp_osrm(
 
     Returns:
         (total_distance, route) tuple
+
+    Raises:
+        ValueError: OSRM rejects the request or cannot be reached.
     """
 
     if osrm_base_url is None:
@@ -210,8 +222,11 @@ def solve_tsp_google(points: np.ndarray, api_key: str, **kwargs) -> tuple[float,
 
     Returns:
         (total_distance, route) tuple
+
+    Raises:
+        ValueError: The Google Maps request or an individual route fails.
     """
-    gmaps = googlemaps.Client(key=api_key)
+    gmaps = cast(_DistanceClient, googlemaps.Client(key=api_key))
 
     # Convert points to lat,lng format for Google
     locations = [(point[1], point[0]) for point in points]  # Google uses lat,lng

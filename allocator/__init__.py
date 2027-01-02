@@ -1,5 +1,5 @@
 """
-Allocator v1.0: Optimally Allocate Geographically Distributed Tasks
+Allocator: Optimally Allocate Geographically Distributed Tasks
 
 A modern Python package for geographic task allocation, clustering, and routing optimization.
 
@@ -35,6 +35,7 @@ For more examples: https://geosensing.github.io/allocator/
 import logging
 import sys
 import warnings
+from importlib.metadata import version
 
 warnings.filterwarnings("ignore", message=".*SwigPyPacked.*")
 warnings.filterwarnings("ignore", message=".*SwigPyObject.*")
@@ -71,10 +72,7 @@ from .distances import (
 )
 from .viz.plotting import plot_assignments, plot_clusters, plot_comparison, plot_route
 
-try:
-    from ._version import __version__
-except ImportError:
-    __version__ = "dev"
+__version__ = version("allocator")
 
 __all__ = [
     # Result types
@@ -124,6 +122,9 @@ def setup_logging(level: int = logging.INFO) -> logging.Logger:
 
     Args:
         level: Logging level (DEBUG, INFO, WARNING, ERROR)
+
+    Returns:
+        The configured package logger.
     """
     formatter = logging.Formatter(
         "%(asctime)s - %(name)s - %(levelname)s - %(message)s", datefmt="%Y-%m-%d %H:%M:%S"

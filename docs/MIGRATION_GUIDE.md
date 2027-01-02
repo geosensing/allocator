@@ -17,33 +17,39 @@ This guide helps you migrate from allocator v0.x to the completely redesigned v1
 **v0.x (Old):**
 ```python
 # Accepted various column names
-data = pd.DataFrame({
-    'start_long': [101.0, 101.1],   # or 'lon', 'lng'
-    'start_lat': [13.0, 13.1],      # or 'lat'
-    'end_long': [101.2, 101.3],
-    'end_lat': [13.2, 13.3]
-})
+data = pd.DataFrame(
+    {
+        "start_long": [101.0, 101.1],  # or 'lon', 'lng'
+        "start_lat": [13.0, 13.1],  # or 'lat'
+        "end_long": [101.2, 101.3],
+        "end_lat": [13.2, 13.3],
+    }
+)
 ```
 
 **v1.0 (New):**
 ```python
 # Only accepts standard column names
-data = pd.DataFrame({
-    'longitude': [101.0, 101.1],    # REQUIRED
-    'latitude': [13.0, 13.1],       # REQUIRED
-    'location_id': ['A', 'B']       # Optional, other columns preserved
-})
+data = pd.DataFrame(
+    {
+        "longitude": [101.0, 101.1],  # REQUIRED
+        "latitude": [13.0, 13.1],  # REQUIRED
+        "location_id": ["A", "B"],  # Optional, other columns preserved
+    }
+)
 ```
 
 **Migration:**
 ```python
 # Rename columns in existing data
-data = data.rename(columns={
-    'start_long': 'longitude',
-    'start_lat': 'latitude',
-    'lon': 'longitude',
-    'lat': 'latitude'
-})
+data = data.rename(
+    columns={
+        "start_long": "longitude",
+        "start_lat": "latitude",
+        "lon": "longitude",
+        "lat": "latitude",
+    }
+)
 ```
 
 ## 🔄 API Changes
@@ -53,15 +59,17 @@ data = data.rename(columns={
 **v0.x (Old):**
 ```python
 from allocator.cluster_kmeans import main
-result = main(data, n_clusters=3, distance_method='euclidean')
+
+result = main(data, n_clusters=3, distance_method="euclidean")
 ```
 
 **v1.0 (New):**
 ```python
 import allocator
-result = allocator.cluster(data, n_clusters=3, method='kmeans', distance='euclidean')
+
+result = allocator.cluster(data, n_clusters=3, method="kmeans", distance="euclidean")
 # or
-result = allocator.kmeans(data, n_clusters=3, distance='euclidean')
+result = allocator.kmeans(data, n_clusters=3, distance="euclidean")
 ```
 
 ### Routing/TSP
@@ -69,15 +77,17 @@ result = allocator.kmeans(data, n_clusters=3, distance='euclidean')
 **v0.x (Old):**
 ```python
 from allocator.shortest_path_ortools import main
-result = main(data, distance_method='euclidean')
+
+result = main(data, distance_method="euclidean")
 ```
 
 **v1.0 (New):**
 ```python
 import allocator
-result = allocator.shortest_path(data, method='ortools', distance='euclidean')
-# or  
-result = allocator.tsp_ortools(data, distance='euclidean')
+
+result = allocator.shortest_path(data, method="ortools", distance="euclidean")
+# or
+result = allocator.tsp_ortools(data, distance="euclidean")
 ```
 
 ### Distance Assignment
@@ -85,15 +95,17 @@ result = allocator.tsp_ortools(data, distance='euclidean')
 **v0.x (Old):**
 ```python
 from allocator.sort_by_distance import main
+
 result = main(points, workers, by_worker=False)
 ```
 
 **v1.0 (New):**
 ```python
 import allocator
-result = allocator.assign_to_closest(points, workers, distance='euclidean')
+
+result = allocator.assign_to_closest(points, workers, distance="euclidean")
 # or for sorting
-result = allocator.sort_by_distance(points, workers, distance='euclidean')
+result = allocator.sort_by_distance(points, workers, distance="euclidean")
 ```
 
 ## 🖥️ CLI Changes
@@ -164,7 +176,7 @@ allocator assign points.csv workers.csv --output assignments.csv
 ```python
 # Different return types for different functions
 kmeans_result = dict  # Dictionary with various keys
-tsp_result = tuple    # (distance, route)  
+tsp_result = tuple  # (distance, route)
 sort_result = DataFrame  # Raw pandas DataFrame
 ```
 
@@ -174,25 +186,25 @@ sort_result = DataFrame  # Raw pandas DataFrame
 ```python
 # ClusterResult
 cluster_result = allocator.cluster(data, n_clusters=3)
-print(cluster_result.labels)        # np.ndarray
-print(cluster_result.centroids)     # np.ndarray  
-print(cluster_result.converged)     # bool
-print(cluster_result.inertia)       # float
-print(cluster_result.data)          # pd.DataFrame with cluster column
-print(cluster_result.metadata)      # dict with algorithm info
+print(cluster_result.labels)  # np.ndarray
+print(cluster_result.centroids)  # np.ndarray
+print(cluster_result.converged)  # bool
+print(cluster_result.inertia)  # float
+print(cluster_result.data)  # pd.DataFrame with cluster column
+print(cluster_result.metadata)  # dict with algorithm info
 
-# RouteResult  
+# RouteResult
 route_result = allocator.shortest_path(data)
-print(route_result.route)           # list[int] - visiting order
+print(route_result.route)  # list[int] - visiting order
 print(route_result.total_distance)  # float
-print(route_result.data)            # pd.DataFrame with route_order column
-print(route_result.metadata)        # dict with algorithm info
+print(route_result.data)  # pd.DataFrame with route_order column
+print(route_result.metadata)  # dict with algorithm info
 
 # SortResult
 sort_result = allocator.assign_to_closest(points, workers)
-print(sort_result.data)             # pd.DataFrame with assignments
+print(sort_result.data)  # pd.DataFrame with assignments
 print(sort_result.distance_matrix)  # np.ndarray (if available)
-print(sort_result.metadata)         # dict with algorithm info
+print(sort_result.metadata)  # dict with algorithm info
 ```
 
 ## 🔧 Installation Changes
@@ -252,29 +264,30 @@ pip install ortools  # For TSP solving
 def migrate_data(old_data):
     """Convert v0.x data format to v1.0"""
     new_data = old_data.copy()
-    
+
     # Rename columns
     column_mapping = {
-        'start_long': 'longitude',
-        'start_lat': 'latitude', 
-        'end_long': 'longitude',
-        'end_lat': 'latitude',
-        'lon': 'longitude',
-        'lng': 'longitude',
-        'lat': 'latitude'
+        "start_long": "longitude",
+        "start_lat": "latitude",
+        "end_long": "longitude",
+        "end_lat": "latitude",
+        "lon": "longitude",
+        "lng": "longitude",
+        "lat": "latitude",
     }
-    
+
     for old_col, new_col in column_mapping.items():
         if old_col in new_data.columns:
             new_data = new_data.rename(columns={old_col: new_col})
-    
+
     # Validate required columns
-    required = ['longitude', 'latitude']
+    required = ["longitude", "latitude"]
     missing = [col for col in required if col not in new_data.columns]
     if missing:
         raise ValueError(f"Missing required columns after migration: {missing}")
-    
+
     return new_data
+
 
 # Use the migration function
 migrated_data = migrate_data(your_old_data)
@@ -290,13 +303,14 @@ migrated_data = migrate_data(your_old_data)
 
 # NEW:
 import allocator
-result = allocator.cluster(data, n_clusters=3, method='kmeans')
+
+result = allocator.cluster(data, n_clusters=3, method="kmeans")
 ```
 
 ### 4. Update Result Handling
 
 ```python
-# OLD: 
+# OLD:
 # result was a dictionary, tuple, or DataFrame
 
 # NEW: Use structured result objects
@@ -304,7 +318,7 @@ result = allocator.cluster(data, n_clusters=3)
 
 # Access structured data
 labels = result.labels
-centroids = result.centroids  
+centroids = result.centroids
 clustered_data = result.data
 algorithm_info = result.metadata
 ```
@@ -332,7 +346,7 @@ ValueError: Missing required columns: ['longitude', 'latitude']
 print(data.columns.tolist())
 
 # Rename as needed
-data = data.rename(columns={'start_long': 'longitude', 'start_lat': 'latitude'})
+data = data.rename(columns={"start_long": "longitude", "start_lat": "latitude"})
 ```
 
 ### Issue 2: Import Errors
@@ -347,8 +361,9 @@ ModuleNotFoundError: No module named 'allocator.cluster_kmeans'
 # OLD import
 # from allocator.cluster_kmeans import main
 
-# NEW import  
+# NEW import
 import allocator
+
 result = allocator.cluster(data, n_clusters=3)
 ```
 

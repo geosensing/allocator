@@ -1,14 +1,15 @@
 [build-system]
-requires = ["hatchling", "hatch-vcs"]
-build-backend = "hatchling.build"
+requires = ["uv_build>=0.12.5,<0.15"]
+build-backend = "uv_build"
 
 [project]
 name = "allocator"
-dynamic = ["version"]
+version = "1.3.0"
 description = "Plan field visits in Python: divide locations into balanced zones, find short routes, and assign them to workers"
 readme = "README.md"
 requires-python = ">=3.14"
 license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     {name = "Suriyan Laohaprapanon", email = "suriyant@gmail.com"},
     {name = "Gaurav Sood"},
@@ -36,14 +37,14 @@ classifiers = [
 ]
 dependencies = [
     # Core data processing
-    "pandas>=2.0.0",
-    "numpy>=1.24.0",
+    "pandas>=2.3.3",
+    "numpy>=2.4.6",
     # JIT compilation for performance
-    "numba>=0.58.0",
+    "numba>=0.64.0",
     # Machine learning algorithms
-    "scikit-learn>=1.3.0",
+    "scikit-learn>=1.7.2",
     # Scientific computing (for simulation)
-    "scipy>=1.10.0",
+    "scipy>=1.16.1",
     # Distance calculations
     "utm>=0.7.0",
     # Graph operations
@@ -52,14 +53,14 @@ dependencies = [
     "click>=8.0.0",
     "rich>=13.0.0",
     # HTTP requests (for OSRM)
-    "requests>=2.28.0",
+    "requests>=2.32.5",
     # Google Maps API
     "googlemaps>=4.6.0",
-    "google-maps-routing>=0.6.0",
+    "google-maps-routing>=0.6.15",
     # Optimization algorithms
-    "ortools>=9.5.0",
+    "ortools>=9.15.6755",
     # Visualization (basic)
-    "matplotlib>=3.6.0",
+    "matplotlib>=3.11.2",
     "seaborn>=0.13.2",
 ]
 
@@ -76,47 +77,17 @@ geo = [
 #     "kahipwrapper>=0.1.0",      # KaHIP graph partitioning (if available)
 # ]
 
-# Development dependencies
-dev = [
-    "ruff>=0.17.8",              # Modern linting and formatting
-    "mypy>=2.5.0",              # Type checking
-    "black>=23.0.0",            # Code formatting
-    "isort>=5.12.0",            # Import sorting
-    "pre-commit>=3.0.0",        # Git hooks
-    # Only benchmarks/benchmark_jit.py uses this, as the reference implementation
-    # to time allocator's own numba haversine against. Nothing under allocator/
-    # imports it, so it has no business being a runtime dependency.
-    "haversine>=2.8.0",
-]
-test = [
-    "pytest>=7.4.0",
-    "pytest-cov>=4.1.0",
-    "pytest-xdist>=3.9.0",      # Parallel testing
-    "coverage>=7.2.0",
-    "hypothesis>=6.177.1",       # Property-based testing
-]
-docs = [
-    "sphinx>=7.0.0",
-    "furo>=2023.9.10",          # Modern Sphinx theme
-    "myst-parser>=5.2.1",       # Markdown support
-    "linkify-it-py>=2.2.3",     # Required for MyST linkify extension
-    "sphinx-autodoc-typehints>=1.24.0",
-    "sphinx-design>=0.5.0",     # Modern design components
-]
+all = ["allocator[algorithms,geo]"]
 
-# Convenience groups
-all = [
-    "allocator[algorithms,geo]",
-]
-complete = [
-    "allocator[all,dev,test,docs]",
-]
+[tool.uv.build-backend]
+module-name = "allocator"
+module-root = ""
 
 [project.urls]
 Homepage = "https://github.com/geosensing/allocator"
 Documentation = "https://geosensing.github.io/allocator/"
 Repository = "https://github.com/geosensing/allocator.git"
-"Bug Reports" = "https://github.com/geosensing/allocator/issues"
+Issues = "https://github.com/geosensing/allocator/issues"
 "Source Code" = "https://github.com/geosensing/allocator"
 Changelog = "https://github.com/geosensing/allocator/blob/master/CHANGELOG.md"
 
@@ -125,6 +96,11 @@ allocator = "allocator.cli.main:cli"
 
 
 [tool.pytest.ini_options]
+log_level = "INFO"
+xfail_strict = true
+minversion = "8"
+filterwarnings = ["error"]
+addopts = ["-ra", "--strict-config", "--strict-markers"]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
@@ -152,7 +128,6 @@ exclude_lines = [
 [tool.ruff]
 target-version = "py314"
 line-length = 100
-extend-exclude = ["allocator/_version.py"]
 
 [tool.ruff.lint]
 select = [
@@ -229,10 +204,6 @@ module = [
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "allocator.vulture_whitelist"
-ignore_errors = true
-
-[[tool.mypy.overrides]]
 module = [
     "allocator.distances.factory",
     "allocator.distances.euclidean",
@@ -259,7 +230,6 @@ ignore_errors = true
 # Deptry configuration
 [tool.deptry]
 extend_exclude = ["tests/", "benchmarks/", "examples/"]
-optional_dependencies_dev_groups = ["dev", "test", "docs"]
 
 [tool.deptry.per_rule_ignores]
 DEP001 = ["Christofides"]
@@ -272,19 +242,34 @@ linkify-it-py = "linkify_it_py"
 # Vulture configuration (dead code detection)
 [tool.vulture]
 min_confidence = 80
-paths = ["allocator", "allocator/vulture_whitelist.py"]
+paths = ["allocator"]
 exclude = ["tests/"]
 
-[tool.hatch.version]
-source = "vcs"
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+include = ["allocator"]
+typeCheckingMode = "standard"
 
-[tool.hatch.build.hooks.vcs]
-version-file = "allocator/_version.py"
+[tool.pydoclint]
+style = "google"
+arg-type-hints-in-docstring = false
+check-return-types = false
+check-yield-types = false
+check-class-attributes = false
+allow-init-docstring = true
+exclude = '\.venv|tests|docs'
 
 [dependency-groups]
 dev = [
-    "pytest>=7.0",
-    "pytest-cov>=4.0",
+    { include-group = "test" },
+    "pyright>=1.1.390",
+    "pre-commit>=4",
+    "folium>=0.14.0",
+    "polyline>=2.0.0",
+    "haversine>=2.8",
+    "black>=26",
+    "isort>=9",
     "ruff>=0.17.8",
     "mypy>=2.5.0",
     "deptry>=0.12.0",
@@ -296,12 +281,23 @@ dev = [
     "pandas-stubs",
 ]
 test = [
-    "pytest>=7.0",
-    "pytest-cov>=4.0",
+    "pytest>=8",
+    "pytest-cov>=6",
+    "pytest-xdist>=3.9",
+    "hypothesis>=6.177.1",
+    "coverage>=7.2",
     # A git reference, so it stays in dependency-groups and out of the published
     # extras: PyPI rejects direct URL references in project metadata.
     "simcheck @ git+https://github.com/finite-sample/simcheck",
 ]
+
+docs = [
+    "sphinx>=8", "furo", "myst-parser>=5.2.1", "sphinx-copybutton",
+    "sphinx-design", "linkify-it-py", "sphinx-autodoc-typehints",
+    "py-canon @ git+https://github.com/gojiplus/py-canon@v1",
+]
+
+[tool.preen]
 
 [tool.codespell]
 builtin = "clear,rare,en-GB_to_en-US"

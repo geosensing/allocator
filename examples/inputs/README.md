@@ -24,7 +24,7 @@ This directory contains the source datasets used for allocator analysis and demo
 
 Both datasets follow this structure:
 
-```csv
+```text
 segment_id,osm_id,osm_name,osm_type,start_lat,start_long,end_lat,end_long
 1,5873630,Mahatma Gandhi Road,primary,28.674,77.230,28.679,77.229
 ...
@@ -46,16 +46,18 @@ Scripts typically convert this road segment data into point datasets:
 import pandas as pd
 
 # Load road data
-roads = pd.read_csv('inputs/delhi-roads-1k.csv')
+roads = pd.read_csv("inputs/delhi-roads-1k.csv")
 
 # Convert to analysis points (using start coordinates)
-points = pd.DataFrame({
-    'longitude': roads['start_long'],
-    'latitude': roads['start_lat'],
-    'segment_id': roads['segment_id'],
-    'road_name': roads['osm_name'].fillna('Unnamed Road'),
-    'road_type': roads['osm_type']
-})
+points = pd.DataFrame(
+    {
+        "longitude": roads["start_long"],
+        "latitude": roads["start_lat"],
+        "segment_id": roads["segment_id"],
+        "road_name": roads["osm_name"].fillna("Unnamed Road"),
+        "road_type": roads["osm_type"],
+    }
+)
 ```
 
 ## 🌍 Real-World Applications

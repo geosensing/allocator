@@ -31,10 +31,13 @@ def sort_by_distance(
         SortResult with assignments and distance information
 
     Example:
-        >>> result = sort_by_distance('points.csv', 'workers.csv')
-        >>> print(result.data)  # Points with worker assignments
+        >>> import numpy as np
+        >>> from allocator import sort_by_distance
+        >>> points = np.array([[0., 0.], [0., 0.25], [0., 2.]])
+        >>> result = sort_by_distance(points, points[[0, 2]])
+        >>> result.data.groupby("point_id").first()["worker_id"].tolist()
+        [0, 0, 1]
     """
-    # Load and standardize data
     points_df = DataHandler.load_data(points)
     workers_df = DataHandler.load_data(workers)
 
@@ -218,6 +221,6 @@ def assign_to_closest(
 def _extract_coordinates(df: pd.DataFrame) -> np.ndarray:
     """Extract longitude/latitude coordinates from DataFrame."""
     if "longitude" in df.columns and "latitude" in df.columns:
-        return df[["longitude", "latitude"]].values
+        return df[["longitude", "latitude"]].to_numpy()
     else:
         raise ValueError("DataFrame must contain 'longitude' and 'latitude' columns")

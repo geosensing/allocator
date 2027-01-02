@@ -26,21 +26,18 @@ import pandas as pd
 import allocator
 
 # Geographic data
-data = pd.DataFrame({
-    'longitude': [100.5, 100.6, 100.7, 100.8],
-    'latitude': [13.7, 13.8, 13.9, 14.0],
-})
-
-# Create 2 clusters using haversine distance
-result = allocator.cluster(
-    data=data,
-    n_clusters=2, 
-    distance='haversine',
-    algorithm='kmeans'
+data = pd.DataFrame(
+    {
+        "longitude": [100.5, 100.6, 100.7, 100.8],
+        "latitude": [13.7, 13.8, 13.9, 14.0],
+    }
 )
 
+# Create 2 clusters using haversine distance
+result = allocator.cluster(data=data, n_clusters=2, distance="haversine", algorithm="kmeans")
+
 print(f"Created {result['n_clusters']} clusters")
-print(result['data'][['longitude', 'latitude', 'cluster']])
+print(result["data"][["longitude", "latitude", "cluster"]])
 ```
 
 ### Distance Methods

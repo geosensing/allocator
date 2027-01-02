@@ -10,6 +10,9 @@ def column_exists(df: pd.DataFrame, col: str) -> bool:
 
     Returns:
         True if exists, False if not exists.
+
+    Raises:
+        ValueError: The requested column is missing.
     """
     if col and (col not in df.columns):
         raise ValueError(f"Column '{col}' not found in the DataFrame")

@@ -29,10 +29,13 @@ def kmeans_cluster(
 
     Returns:
         Dictionary with 'labels', 'centroids', 'iterations', 'converged', 'inertia'
+
+    Raises:
+        ValueError: A longitude or latitude column is missing.
     """
     if isinstance(data, pd.DataFrame):
         if "longitude" in data.columns and "latitude" in data.columns:
-            X = data[["longitude", "latitude"]].values
+            X = data[["longitude", "latitude"]].to_numpy()
         else:
             raise ValueError("DataFrame must contain 'longitude' and 'latitude' columns")
     else:
@@ -69,11 +72,14 @@ def sort_by_distance_assignment(
 
     Returns:
         Array of cluster assignments
+
+    Raises:
+        ValueError: A longitude or latitude column is missing.
     """
     # Convert DataFrame to numpy array if needed
     if isinstance(data, pd.DataFrame):
         if "longitude" in data.columns and "latitude" in data.columns:
-            X = data[["longitude", "latitude"]].values
+            X = data[["longitude", "latitude"]].to_numpy()
         else:
             raise ValueError("DataFrame must contain 'longitude' and 'latitude' columns")
     else:
@@ -106,7 +112,7 @@ def calculate_cluster_statistics(
     """
 
     results = []
-    X = data[["longitude", "latitude"]].values
+    X = data[["longitude", "latitude"]].to_numpy()
 
     for cluster_id in sorted(np.unique(labels)):
         cluster_points = X[labels == cluster_id]

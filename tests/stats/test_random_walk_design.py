@@ -191,7 +191,7 @@ class TestSelfWeighting(unittest.TestCase):
         Returns:
             np.ndarray: Array of shape ``(reps, n_edges)``.
         """
-        graph = _irregular_graph()
+        graph = _irregular_graph(seed=0)
         adj = _build_adjacency(graph)
         target = sum(nx.get_edge_attributes(graph, "length").values()) * self.LAPS
         return np.array(

@@ -72,6 +72,9 @@ def create_itineraries(
     Example:
         >>> result = create_itineraries('points.csv', max_distance=20000, method='greedy_nn')
         >>> result = create_itineraries('points.csv', n_itineraries=10, method='random_partition')
+
+    Raises:
+        ValueError: The method is unknown or a required budget or count is missing.
     """
     if method not in VALID_METHODS:
         raise ValueError(f"Unknown method: {method}. Use one of {VALID_METHODS}")
