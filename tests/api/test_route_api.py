@@ -174,7 +174,7 @@ class TestRouteAPI(unittest.TestCase):
             # Should return a route that starts and ends at the same point
             self.assertEqual(len(set(result.route)), 1)
 
-        except (ImportError, ValueError, IndexError):
+        except ImportError, ValueError, IndexError:
             # Acceptable to fail with insufficient data or missing OR-Tools
             pass
 

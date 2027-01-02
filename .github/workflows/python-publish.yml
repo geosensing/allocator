@@ -29,8 +29,8 @@ jobs:
         enable-cache: true
         cache-dependency-glob: "uv.lock"
     
-    - name: Set up Python 3.11
-      run: uv python install 3.11
+    - name: Set up Python 3.14
+      run: uv python install 3.14
 
     # From the lock, like ci.yml and docs.yml. A release gate resolving fresh can
     # pass or fail on what PyPI published that morning, which is the last place
@@ -55,9 +55,9 @@ jobs:
     - name: Install uv
       uses: astral-sh/setup-uv@v10.4.2
       
-    - name: Set up Python 3.11
+    - name: Set up Python 3.14
       run: |
-        uv python install 3.11
+        uv python install 3.14
         uv venv
         
     - name: Build package

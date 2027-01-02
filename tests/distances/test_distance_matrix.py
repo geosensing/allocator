@@ -129,7 +129,7 @@ class TestDistanceMatrix(unittest.TestCase):
             distances = get_distance_matrix(wrong_shape, method="euclidean")
             # If it doesn't raise an error, it should at least work with first 2 dimensions
             self.assertIsNotNone(distances)
-        except (ValueError, IndexError):
+        except ValueError, IndexError:
             # This is also acceptable behavior
             pass
 

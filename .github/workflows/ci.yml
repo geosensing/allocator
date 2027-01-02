@@ -23,9 +23,9 @@ jobs:
         enable-cache: true
         cache-dependency-glob: "uv.lock"
     
-    - name: Set up Python 3.13
+    - name: Set up Python 3.14
       run: |
-        uv python install 3.13
+        uv python install 3.14
     
     - name: Install dependencies
       run: uv sync --locked --extra dev --all-groups
@@ -55,7 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.13", "3.14"]
+        python-version: ["3.14"]
     steps:
     - uses: actions/checkout@v7
     
@@ -78,7 +78,7 @@ jobs:
         
     - name: Upload coverage to Codecov
       uses: codecov/codecov-action@v7
-      if: matrix.python-version == '3.13'
+      if: matrix.python-version == '3.14'
       with:
         file: ./coverage.xml
         fail_ci_if_error: false
@@ -95,9 +95,9 @@ jobs:
         enable-cache: true
         cache-dependency-glob: "uv.lock"
     
-    - name: Set up Python 3.13
+    - name: Set up Python 3.14
       run: |
-        uv python install 3.13
+        uv python install 3.14
     
     - name: Install dependencies
       run: uv sync --locked --extra test --extra algorithms --extra geo --all-groups
@@ -125,8 +125,8 @@ jobs:
     - name: Install uv
       uses: astral-sh/setup-uv@v10.4.2
 
-    - name: Set up Python 3.13
-      run: uv python install 3.13
+    - name: Set up Python 3.14
+      run: uv python install 3.14
 
     # The same extras the lint and test jobs use, deliberately not --all-extras,
     # so this job checks the install most people actually have rather than the
@@ -155,9 +155,9 @@ jobs:
     - name: Install uv  
       uses: astral-sh/setup-uv@v10.4.2
       
-    - name: Set up Python 3.13
+    - name: Set up Python 3.14
       run: |
-        uv python install 3.13
+        uv python install 3.14
         
     - name: Build package
       run: |

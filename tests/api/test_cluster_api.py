@@ -127,7 +127,7 @@ class TestClusterAPI(unittest.TestCase):
             result = kmeans(tiny_data, n_clusters=2, random_state=42)
             # If it succeeds, check that it handled the edge case
             self.assertLessEqual(len(set(result.labels)), 1)
-        except (ValueError, IndexError):
+        except ValueError, IndexError:
             # Acceptable to fail with insufficient data
             pass
 
