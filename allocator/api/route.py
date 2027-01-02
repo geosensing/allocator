@@ -65,9 +65,13 @@ def shortest_path(
         RouteResult with optimal route and total distance
 
     Example:
-        >>> result = shortest_path('points.csv', method='ortools')
-        >>> print(result.route)  # Optimal visiting order
-        >>> print(result.total_distance)  # Total route distance
+        >>> import numpy as np
+        >>> from allocator import shortest_path
+        >>> result = shortest_path(np.array([[0., 0.], [0., 1.]]), method="ortools")
+        >>> result.route
+        [0, 1, 0]
+        >>> result.total_distance > 0
+        True
 
     Raises:
         ValueError: The routing method is unknown.

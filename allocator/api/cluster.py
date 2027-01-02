@@ -35,9 +35,14 @@ def cluster(
         ClusterResult with labels, centroids, and metadata
 
     Example:
-        >>> result = cluster('data.csv', n_clusters=5, method='kmeans')
-        >>> print(result.labels)  # Cluster assignments
-        >>> print(result.centroids)  # Cluster centers
+        >>> import numpy as np
+        >>> from allocator import cluster
+        >>> points = np.array([[0., 0.], [0., 1.], [6., 8.], [6., 9.]])
+        >>> result = cluster(points, n_clusters=2, random_state=42)
+        >>> sorted(np.bincount(result.labels).tolist())
+        [2, 2]
+        >>> result.centroids.shape
+        (2, 2)
 
     Raises:
         ValueError: The clustering method is unknown.

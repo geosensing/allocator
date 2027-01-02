@@ -38,9 +38,9 @@ classifiers = [
 dependencies = [
     # Core data processing
     "pandas>=2.3.3",
-    "numpy>=2.3.2",
+    "numpy>=2.4.6",
     # JIT compilation for performance
-    "numba>=0.63.0",
+    "numba>=0.64.0",
     # Machine learning algorithms
     "scikit-learn>=1.7.2",
     # Scientific computing (for simulation)
@@ -60,7 +60,7 @@ dependencies = [
     # Optimization algorithms
     "ortools>=9.15.6755",
     # Visualization (basic)
-    "matplotlib>=3.10.5",
+    "matplotlib>=3.11.2",
     "seaborn>=0.13.2",
 ]
 
