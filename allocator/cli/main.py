@@ -23,12 +23,15 @@ console = Console()
 @click.pass_context
 def cli(ctx: click.Context, verbose: bool) -> None:
     """
-    Allocator v1.0 - Modern geographic task allocation, clustering, and routing.
+    Allocator - Geographic task allocation, clustering, and routing.
 
     Examples:
         allocator cluster kmeans data.csv -n 5
         allocator route tsp points.csv --method ortools
-        allocator sort points.csv --workers workers.csv
+    \f
+    Args:
+        ctx: Click command context.
+        verbose: Enable debug logging.
     """
     ctx.ensure_object(dict)
     ctx.obj["verbose"] = verbose

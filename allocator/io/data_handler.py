@@ -28,6 +28,9 @@ class DataHandler:
 
         Returns:
             Standardized DataFrame with longitude, latitude columns
+
+        Raises:
+            ValueError: The input format is unsupported.
         """
         if isinstance(data, (str, Path)):
             return cls._load_from_file(data)
@@ -93,7 +96,7 @@ class DataHandler:
         if data.ndim != 2 or data.shape[1] < 2:
             raise ValueError("NumPy array must be 2D with at least 2 columns [longitude, latitude]")
 
-        df = pd.DataFrame(data[:, :2], columns=["longitude", "latitude"])
+        df = pd.DataFrame(data[:, :2], columns=pd.Index(["longitude", "latitude"]))
 
         # Add additional columns if present
         if data.shape[1] > 2:
@@ -151,6 +154,9 @@ class DataHandler:
             result: Result object to save
             file_path: Output file path
             format: Output format ('csv', 'json', 'auto')
+
+        Raises:
+            ValueError: The result or destination format is unsupported.
         """
         file_path = Path(file_path)
 

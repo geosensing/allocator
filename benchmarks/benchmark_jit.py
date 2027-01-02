@@ -11,8 +11,6 @@ import numpy as np
 from haversine import haversine
 
 from allocator.distances.haversine import (
-    _haversine_matrix_jit,
-    _haversine_single,
     haversine_distance_matrix,
 )
 
@@ -58,7 +56,7 @@ def benchmark_haversine(sizes: list[int], n_runs: int = 3) -> None:
     rng = np.random.default_rng(42)
 
     for n in sizes:
-        print(f"\n--- {n} x {n} points ({n*n:,} distances) ---")
+        print(f"\n--- {n} x {n} points ({n * n:,} distances) ---")
 
         lons = rng.uniform(-122.5, -122.3, n)
         lats = rng.uniform(37.7, 37.9, n)
@@ -86,18 +84,18 @@ def benchmark_haversine(sizes: list[int], n_runs: int = 3) -> None:
 
             # Verify results match
             max_diff = np.abs(result_jit - result_py).max()
-            print(f"  Pure Python: {py_mean*1000:.2f} ms")
-            print(f"  Numba JIT:   {jit_mean*1000:.2f} ms")
-            print(f"  Speedup:     {py_mean/jit_mean:.1f}x")
+            print(f"  Pure Python: {py_mean * 1000:.2f} ms")
+            print(f"  Numba JIT:   {jit_mean * 1000:.2f} ms")
+            print(f"  Speedup:     {py_mean / jit_mean:.1f}x")
             print(f"  Max diff:    {max_diff:.6f} m (numerical tolerance)")
         else:
-            print(f"  Numba JIT:   {jit_mean*1000:.2f} ms")
-            print(f"  (Pure Python skipped for large matrices)")
+            print(f"  Numba JIT:   {jit_mean * 1000:.2f} ms")
+            print("  (Pure Python skipped for large matrices)")
 
 
 def benchmark_route_distance(n_points: int, n_routes: int, n_runs: int = 100) -> None:
     """Benchmark route distance computation."""
-    from allocator.core.itinerary import _compute_route_distance_jit, compute_route_distance
+    from allocator.core.itinerary import compute_route_distance
 
     print("\n" + "=" * 70)
     print("ROUTE DISTANCE COMPUTATION BENCHMARK")
@@ -110,7 +108,7 @@ def benchmark_route_distance(n_points: int, n_routes: int, n_runs: int = 100) ->
     np.fill_diagonal(distance_matrix, 0)
 
     # Create random routes
-    routes = [list(rng.permutation(n_points)[:rng.integers(5, 50)]) for _ in range(n_routes)]
+    routes = [list(rng.permutation(n_points)[: rng.integers(5, 50)]) for _ in range(n_routes)]
 
     print(f"\n--- {n_routes} routes, {n_points} points in matrix ---")
 
@@ -131,9 +129,9 @@ def benchmark_route_distance(n_points: int, n_routes: int, n_runs: int = 100) ->
             _ = compute_route_distance_pure_python(route, distance_matrix)
     py_time = time.perf_counter() - start
 
-    print(f"  Pure Python: {py_time*1000:.2f} ms for {n_runs*n_routes} calls")
-    print(f"  Numba JIT:   {jit_time*1000:.2f} ms for {n_runs*n_routes} calls")
-    print(f"  Speedup:     {py_time/jit_time:.1f}x")
+    print(f"  Pure Python: {py_time * 1000:.2f} ms for {n_runs * n_routes} calls")
+    print(f"  Numba JIT:   {jit_time * 1000:.2f} ms for {n_runs * n_routes} calls")
+    print(f"  Speedup:     {py_time / jit_time:.1f}x")
 
 
 def main() -> None:

@@ -29,10 +29,12 @@ pip install allocator
 import allocator
 import pandas as pd
 
-locations = pd.DataFrame({
-    'longitude': [100.501, 100.506, 100.510, 100.515, 100.520],
-    'latitude': [13.756, 13.759, 13.763, 13.768, 13.772]
-})
+locations = pd.DataFrame(
+    {
+        "longitude": [100.501, 100.506, 100.510, 100.515, 100.520],
+        "latitude": [13.756, 13.759, 13.763, 13.768, 13.772],
+    }
+)
 
 result = allocator.cluster(locations, n_clusters=2)
 print(result.labels)  # [0 0 0 1 1]
@@ -41,20 +43,17 @@ print(result.labels)  # [0 0 0 1 1]
 ### Find shortest route
 
 ```python
-route = allocator.shortest_path(locations, method='ortools')
+route = allocator.shortest_path(locations, method="ortools")
 print(route.route)  # [0, 1, 2, 4, 3, 0]
 ```
 
 ### Assign to nearest depot
 
 ```python
-depots = pd.DataFrame({
-    'longitude': [100.50, 100.52],
-    'latitude': [13.75, 13.77]
-})
+depots = pd.DataFrame({"longitude": [100.50, 100.52], "latitude": [13.75, 13.77]})
 
 assignments = allocator.assign_to_closest(locations, depots)
-print(assignments.data['assigned_worker'].tolist())  # [0, 0, 1, 1, 1]
+print(assignments.data["assigned_worker"].tolist())  # [0, 0, 1, 1, 1]
 ```
 
 ### Generate random walk itineraries
@@ -75,10 +74,12 @@ print(result.data)  # DataFrame with waypoints
 from allocator.distances import get_distance_matrix
 import numpy as np
 
-points = np.array([
-    [-122.4194, 37.7749],  # SF downtown
-    [-122.4089, 37.7855],  # North Beach
-])
+points = np.array(
+    [
+        [-122.4194, 37.7749],  # SF downtown
+        [-122.4089, 37.7855],  # North Beach
+    ]
+)
 
 # Local calculation (fast, no API)
 dist = get_distance_matrix(points, method="haversine")
@@ -88,9 +89,7 @@ dist = get_distance_matrix(points, method="osrm")
 
 # Google Routes API (requires service account)
 dist = get_distance_matrix(
-    points,
-    method="google_routes",
-    credentials_file="/path/to/service-account.json"
+    points, method="google_routes", credentials_file="/path/to/service-account.json"
 )
 ```
 

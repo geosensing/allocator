@@ -68,6 +68,9 @@ def shortest_path(
         >>> result = shortest_path('points.csv', method='ortools')
         >>> print(result.route)  # Optimal visiting order
         >>> print(result.total_distance)  # Total route distance
+
+    Raises:
+        ValueError: The routing method is unknown.
     """
     # Load and standardize data
     df = DataHandler.load_data(data)
@@ -100,28 +103,7 @@ def tsp_christofides(
     """
     from ..core.routing import solve_tsp_christofides
 
-    # Load and standardize data
-    df = DataHandler.load_data(data)
-
-    # Extract coordinates
-    if "longitude" in df.columns and "latitude" in df.columns:
-        points = df[["longitude", "latitude"]].values
-    else:
-        raise ValueError("Data must contain 'longitude' and 'latitude' columns")
-
-    # Solve TSP
-    total_distance, route = solve_tsp_christofides(points, distance_method=distance, **kwargs)
-
-    # Create result DataFrame with route order
-    result_df = df.iloc[route].copy()
-    result_df["route_order"] = range(len(route))
-
-    return RouteResult(
-        route=route,
-        total_distance=total_distance,
-        data=result_df,
-        metadata={"method": "christofides", "distance": distance, "n_points": len(points)},
-    )
+    return _solve_local_route(data, distance, solve_tsp_christofides, "christofides", **kwargs)
 
 
 def tsp_ortools(
@@ -140,17 +122,22 @@ def tsp_ortools(
     """
     from ..core.routing import solve_tsp_ortools
 
+    return _solve_local_route(data, distance, solve_tsp_ortools, "ortools", **kwargs)
+
+
+def _solve_local_route(data, distance, solver, method, **kwargs) -> RouteResult:
+    """Apply a local TSP solver to standardized coordinates."""
     # Load and standardize data
     df = DataHandler.load_data(data)
 
     # Extract coordinates
     if "longitude" in df.columns and "latitude" in df.columns:
-        points = df[["longitude", "latitude"]].values
+        points = df[["longitude", "latitude"]].to_numpy()
     else:
         raise ValueError("Data must contain 'longitude' and 'latitude' columns")
 
     # Solve TSP
-    total_distance, route = solve_tsp_ortools(points, distance_method=distance, **kwargs)
+    total_distance, route = solver(points, distance_method=distance, **kwargs)
 
     # Create result DataFrame with route order
     result_df = df.iloc[route].copy()
@@ -160,7 +147,7 @@ def tsp_ortools(
         route=route,
         total_distance=total_distance,
         data=result_df,
-        metadata={"method": "ortools", "distance": distance, "n_points": len(points)},
+        metadata={"method": method, "distance": distance, "n_points": len(points)},
     )
 
 
@@ -177,6 +164,9 @@ def tsp_osrm(
 
     Returns:
         RouteResult with route using real road network
+
+    Raises:
+        ValueError: The input contains no locations.
     """
     points = DataHandler.load_data(data)
 
@@ -190,7 +180,7 @@ def tsp_osrm(
         from ..distances import osrm_distance_matrix
 
         distances = osrm_distance_matrix(
-            points[["longitude", "latitude"]].values, osrm_base_url=osrm_base_url
+            points[["longitude", "latitude"]].to_numpy(), osrm_base_url=osrm_base_url
         )
 
         total_distance, route = _solve_tsp_nearest_neighbor(distances)
@@ -218,6 +208,9 @@ def tsp_google(data: pd.DataFrame | np.ndarray, api_key: str, **kwargs) -> Route
 
     Returns:
         RouteResult with route using Google's road network
+
+    Raises:
+        ValueError: The input contains no locations.
     """
     points = DataHandler.load_data(data)
 
@@ -231,7 +224,7 @@ def tsp_google(data: pd.DataFrame | np.ndarray, api_key: str, **kwargs) -> Route
         from ..distances import google_distance_matrix
 
         distances = google_distance_matrix(
-            points[["longitude", "latitude"]].values,
+            points[["longitude", "latitude"]].to_numpy(),
             api_key=api_key,
             duration=False,  # Get distance, not duration
         )

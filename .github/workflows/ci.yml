@@ -12,13 +12,21 @@ permissions:
   contents: read
 
 jobs:
+  ci:
+    uses: gojiplus/py-canon/.github/workflows/reusable-ci.yml@v1
+    with:
+      python-versions: '["3.14"]'
+      wheel-import: allocator
+      coverage-floor: 0
+      run-preen: true
+
   lint:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     
     - name: Install uv
-      uses: astral-sh/setup-uv@v10.4.2
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         enable-cache: true
         cache-dependency-glob: "uv.lock"
@@ -28,7 +36,7 @@ jobs:
         uv python install 3.14
     
     - name: Install dependencies
-      run: uv sync --locked --extra dev --all-groups
+      run: uv sync --locked --all-groups
 
     - name: Run ruff linting
       run: |
@@ -48,7 +56,7 @@ jobs:
 
     - name: Run vulture (dead code detection)
       run: |
-        uv run vulture allocator/ allocator/vulture_whitelist.py --min-confidence 80
+        uv run vulture allocator/ --min-confidence 80
         
 
   test:
@@ -57,10 +65,10 @@ jobs:
       matrix:
         python-version: ["3.14"]
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     
     - name: Install uv
-      uses: astral-sh/setup-uv@v10.4.2
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         enable-cache: true
         cache-dependency-glob: "uv.lock"
@@ -70,14 +78,14 @@ jobs:
         uv python install ${{ matrix.python-version }}
     
     - name: Install dependencies
-      run: uv sync --locked --extra test --all-groups
+      run: uv sync --locked --all-groups
         
     - name: Test with pytest (core functionality)
       run: |
         uv run pytest tests/ --cov=allocator --cov-report=xml --cov-report=term-missing -v --tb=short
         
     - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v7
+      uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
       if: matrix.python-version == '3.14'
       with:
         file: ./coverage.xml
@@ -87,10 +95,10 @@ jobs:
   test-algorithms:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     
     - name: Install uv
-      uses: astral-sh/setup-uv@v10.4.2
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         enable-cache: true
         cache-dependency-glob: "uv.lock"
@@ -100,7 +108,7 @@ jobs:
         uv python install 3.14
     
     - name: Install dependencies
-      run: uv sync --locked --extra test --extra algorithms --extra geo --all-groups
+      run: uv sync --locked --group test --extra algorithms --extra geo --all-groups
         
     - name: Test advanced algorithms
       run: |
@@ -120,10 +128,10 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v10.4.2
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
     - name: Set up Python 3.14
       run: uv python install 3.14
@@ -132,7 +140,7 @@ jobs:
     # so this job checks the install most people actually have rather than the
     # maximal one.
     - name: Resolve the latest of everything, ignoring the lock
-      run: uv sync --upgrade --extra dev --extra test --all-groups
+      run: uv sync --upgrade --all-groups
 
     - name: Show what changed against the lock
       run: uv pip list
@@ -150,10 +158,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: [lint, test]
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     
     - name: Install uv  
-      uses: astral-sh/setup-uv@v10.4.2
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       
     - name: Set up Python 3.14
       run: |

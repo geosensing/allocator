@@ -67,6 +67,19 @@ def random_walk_cmd(
 
     Example:
         allocator random-walk network.graphml -n 15 --length 5000 -o walks.csv
+    \f
+    Args:
+        ctx: Click command context.
+        graph_file: Road network file.
+        n_walks: Number of walks.
+        length: Target distance for each walk in meters.
+        seed: Random seed.
+        no_largest_component: Keep smaller connected components.
+        output: Destination path.
+        output_format: Output file format.
+
+    Raises:
+        click.Abort: The graph cannot be read or the walk fails.
     """
     from ..api.random_walk import random_walk
     from ..io.data_handler import DataHandler

@@ -21,13 +21,12 @@ jobs:
   test-before-publish:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     
     - name: Install uv
-      uses: astral-sh/setup-uv@v10.4.2
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
-        enable-cache: true
-        cache-dependency-glob: "uv.lock"
+        enable-cache: false
     
     - name: Set up Python 3.14
       run: uv python install 3.14
@@ -37,7 +36,7 @@ jobs:
     # you want that.
     - name: Install and test package
       run: |
-        uv sync --locked --extra test --all-groups
+        uv sync --locked --all-groups
         uv run pytest tests/ --tb=short -q
 
   publish:
@@ -48,13 +47,15 @@ jobs:
       url: ${{ github.event.inputs.use_test_pypi == 'true' && 'https://test.pypi.org/p/allocator' || 'https://pypi.org/p/allocator' }}
 
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         fetch-depth: 0
     
     - name: Install uv
-      uses: astral-sh/setup-uv@v10.4.2
-      
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        enable-cache: false
+
     - name: Set up Python 3.14
       run: |
         uv python install 3.14

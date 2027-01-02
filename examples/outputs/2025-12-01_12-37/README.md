@@ -44,9 +44,6 @@ This run analyzed road network data for Delhi, India and Chonburi, Thailand usin
 3. Use CSV data files for further processing
 4. Scale analysis to larger datasets or additional cities
 
-## 🔗 Links
+## Reproduce the reports
 
-- [Executive Summary](comparisons/reports/executive_summary.html)
-- [Delhi Analysis](delhi/)  
-- [Chonburi Analysis](chonburi/)
-- [Source Code](../scripts/)
+Use the [comparison script](../../scripts/algorithm_comparison.py) to generate the local reports listed above.

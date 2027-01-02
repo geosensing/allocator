@@ -1,32 +1,38 @@
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.9.10
+    rev: v0.17.8
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: [--fix]
       - id: ruff-format
 
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.15.0
-    hooks:
-      - id: mypy
-        additional_dependencies:
-          - types-requests
-          - pandas-stubs
-        args: [--ignore-missing-imports]
-
-  - repo: https://github.com/fpgmaas/deptry
-    rev: 0.23.0
-    hooks:
-      - id: deptry
-        args: [allocator/]
-
   - repo: local
     hooks:
-      - id: vulture
-        name: vulture
-        entry: vulture
-        args: [allocator/, allocator/vulture_whitelist.py, --min-confidence, "80"]
+      - id: mypy
+        name: mypy
+        entry: uv run --locked mypy allocator/
         language: system
         types: [python]
         pass_filenames: false
+      - id: deptry
+        name: deptry
+        entry: uv run --locked deptry allocator/
+        language: system
+        pass_filenames: false
+      - id: vulture
+        name: vulture
+        entry: uv run --locked vulture allocator/ --min-confidence 80
+        language: system
+        types: [python]
+        pass_filenames: false
+  # Pinned to the commit that fixes the hook in linked git worktrees
+  # (lycheeverse/lychee#2292), which no release carries yet. Off a release tag
+  # the hook cannot tell which lychee to install, hence LYCHEE_VERSION. Go back
+  # to `rev: lychee-v<version>` and drop that argument at the next release.
+  - repo: https://github.com/lycheeverse/lychee
+    rev: 81cb43e138041299105cdeb84c70e66a137fa1bf
+    hooks:
+      - id: lychee
+        args:
+          [LYCHEE_VERSION=0.24.2, --offline, --include-fragments, --no-progress]
+        types_or: [markdown, rst, html]

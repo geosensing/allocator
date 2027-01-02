@@ -53,49 +53,16 @@ Includes:
 - `folium` ≥0.14.0 - Interactive maps and visualizations
 - `polyline` ≥2.0.0 - Route encoding for mapping APIs
 
-### Dev
+### Development, testing and documentation
+
+From the repository checkout, use the dependency groups in `pyproject.toml`.
 
 ```bash
-# Development and testing tools
-pip install "allocator[dev]"
+uv sync --group dev
+uv run pytest
+uv sync --group docs
+uv run --group docs sphinx-build -W -b html docs/source docs/_build/html
 ```
-
-Includes:
-- `ruff` ≥0.1.0 - Modern linting and formatting
-- `mypy` ≥1.5.0 - Type checking
-- `black` ≥23.0.0 - Code formatting
-- `isort` ≥5.12.0 - Import sorting
-- `pre-commit` ≥3.0.0 - Git hooks for code quality
-- `haversine` ≥2.8.0 - Geographic distance calculations
-
-### Test
-
-```bash
-# Testing framework and coverage tools
-pip install "allocator[test]"
-```
-
-Includes:
-- `pytest` ≥7.4.0 - Testing framework
-- `pytest-cov` ≥4.1.0 - Coverage reporting
-- `pytest-xdist` ≥3.3.0 - Parallel testing
-- `coverage` ≥7.2.0 - Code coverage analysis
-- `hypothesis` ≥6.82.0 - Property-based testing
-
-### Docs
-
-```bash
-# Documentation building tools
-pip install "allocator[docs]"
-```
-
-Includes:
-- `sphinx` ≥7.0.0 - Documentation generator
-- `furo` ≥2023.9.10 - Additional functionality
-- `myst-parser` ≥2.0.0 - Markdown support for Sphinx
-- `linkify-it-py` ≥2.0.0 - Additional functionality
-- `sphinx-autodoc-typehints` ≥1.24.0 - Type hints in API docs
-- `sphinx-design` ≥0.5.0 - Additional functionality
 
 ## Complete Installation
 
@@ -110,7 +77,7 @@ pip install "allocator[all]"
 
 ```bash
 # Install everything for development
-pip install "allocator[complete]"
+uv sync --all-groups --all-extras
 ```
 
 ## Installation Verification
@@ -119,16 +86,14 @@ pip install "allocator[complete]"
 
 ```python
 import allocator
+
 print(f"Allocator version: {allocator.__version__}")
 
 # Test basic functionality
 import pandas as pd
 
 # Create sample data
-data = pd.DataFrame({
-    'longitude': [100.5, 100.6, 100.7],
-    'latitude': [13.7, 13.8, 13.9]
-})
+data = pd.DataFrame({"longitude": [100.5, 100.6, 100.7], "latitude": [13.7, 13.8, 13.9]})
 
 # Test clustering
 result = allocator.cluster(data, n_clusters=2)
@@ -220,7 +185,7 @@ git clone https://github.com/geosensing/allocator.git
 cd allocator
 
 # Install in development mode
-pip install -e ".[complete]"
+uv sync --all-groups --all-extras
 
 # Set up pre-commit hooks
 pre-commit install
@@ -275,7 +240,7 @@ docker run --rm -v $(pwd):/workspace allocator
 - 📖 **Quick Start**: [Quickstart Tutorial](quickstart.md)
 - 🔧 **API Reference**: [API Documentation](api/clustering.md)
 - 💡 **Examples**: [Example Workflows](examples/overview.md)
-- 🚀 **CLI Guide**: [Command Line Interface](cli.md)
+- 🚀 **CLI Guide**: [Command Line Interface](https://github.com/geosensing/allocator#cli)
 
 ## Getting Help
 

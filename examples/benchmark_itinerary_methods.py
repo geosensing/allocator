@@ -181,6 +181,9 @@ def generate_spatial_outcomes(
 
     Returns:
         Array of outcome values
+
+    Raises:
+        ValueError: The outcome model is unknown.
     """
     if rng is None:
         rng = np.random.default_rng()

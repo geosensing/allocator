@@ -75,7 +75,9 @@ def kmeans(
         if centroids:
             import pandas as pd
 
-            centroids_df = pd.DataFrame(result.centroids, columns=["longitude", "latitude"])
+            centroids_df = pd.DataFrame(
+                result.centroids, columns=pd.Index(["longitude", "latitude"])
+            )
             if output_format == "csv":
                 centroids_df.to_csv(centroids, index=False)
             else:

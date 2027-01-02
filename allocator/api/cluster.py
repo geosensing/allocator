@@ -38,6 +38,9 @@ def cluster(
         >>> result = cluster('data.csv', n_clusters=5, method='kmeans')
         >>> print(result.labels)  # Cluster assignments
         >>> print(result.centroids)  # Cluster centers
+
+    Raises:
+        ValueError: The clustering method is unknown.
     """
     # Load and standardize data
     df = DataHandler.load_data(data)

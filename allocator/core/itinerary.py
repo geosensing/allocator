@@ -24,7 +24,7 @@ def _compute_route_distance_jit(route: np.ndarray, distance_matrix: np.ndarray) 
     total = 0.0
     for i in range(n - 1):
         total += distance_matrix[route[i], route[i + 1]]
-    return total
+    return float(total)
 
 
 def _ensure_rng(rng: np.random.Generator | None) -> np.random.Generator:

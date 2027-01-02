@@ -47,25 +47,24 @@ import pandas as pd
 import allocator
 
 # Sample data: delivery locations in Bangkok
-locations = pd.DataFrame({
-    'longitude': [100.5018, 100.5065, 100.5108, 100.5157],
-    'latitude': [13.7563, 13.7590, 13.7633, 13.7645],
-    'location_id': ['Store_A', 'Store_B', 'Store_C', 'Store_D']
-})
+locations = pd.DataFrame(
+    {
+        "longitude": [100.5018, 100.5065, 100.5108, 100.5157],
+        "latitude": [13.7563, 13.7590, 13.7633, 13.7645],
+        "location_id": ["Store_A", "Store_B", "Store_C", "Store_D"],
+    }
+)
 
 # 1. Group into delivery zones
-clusters = allocator.cluster(locations, n_clusters=2, distance='haversine')
+clusters = allocator.cluster(locations, n_clusters=2, distance="haversine")
 print(f"Created {clusters['n_clusters']} delivery zones")
 
 # 2. Find optimal delivery route
-route = allocator.shortest_path(locations, method='ortools')
+route = allocator.shortest_path(locations, method="ortools")
 print(f"Optimal route covers {route['total_distance']:.1f}km")
 
-# 3. Assign to closest distribution center  
-centers = pd.DataFrame({
-    'longitude': [100.5000, 100.5200],
-    'latitude': [13.7500, 13.7700]
-})
+# 3. Assign to closest distribution center
+centers = pd.DataFrame({"longitude": [100.5000, 100.5200], "latitude": [13.7500, 13.7700]})
 assignments = allocator.assign(locations, centers)
 print(f"Assigned {len(assignments)} locations to distribution centers")
 ```
@@ -86,7 +85,7 @@ migration
 :caption: API Reference
 
 api/clustering
-api/routing  
+api/routing
 api/assignment
 api/distances
 ```
@@ -144,7 +143,7 @@ All algorithms are optimized using NumPy vectorization and scikit-learn implemen
 
 ## License
 
-MIT License - see [LICENSE](https://github.com/geosensing/allocator/blob/main/LICENSE) for details.
+MIT License - see [LICENSE](https://github.com/geosensing/allocator/blob/master/LICENSE) for details.
 
 ---
 

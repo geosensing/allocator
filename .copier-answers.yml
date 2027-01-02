@@ -1,0 +1,25 @@
+# Managed by copier — records template version for `copier update`. Do not edit.
+_commit: v1.10.0
+_src_path: gh:gojiplus/py-canon
+author_email: suriyant@gmail.com
+author_name: Suriyan Laohaprapanon
+coverage_floor: 0
+default_branch: master
+description: 'Plan field visits in Python: divide locations into balanced zones, find
+    short routes, and assign them to workers'
+keywords:
+- geographic
+- allocation
+- clustering
+- routing
+- optimization
+- tsp
+- kmeans
+- geospatial
+- logistics
+- shortest-path
+needs_cli: true
+org: geosensing
+package_name: allocator
+project_name: allocator
+topic_classifier: 'Topic :: Scientific/Engineering :: Information Analysis'

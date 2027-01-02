@@ -218,6 +218,6 @@ def assign_to_closest(
 def _extract_coordinates(df: pd.DataFrame) -> np.ndarray:
     """Extract longitude/latitude coordinates from DataFrame."""
     if "longitude" in df.columns and "latitude" in df.columns:
-        return df[["longitude", "latitude"]].values
+        return df[["longitude", "latitude"]].to_numpy()
     else:
         raise ValueError("DataFrame must contain 'longitude' and 'latitude' columns")

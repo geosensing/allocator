@@ -23,7 +23,7 @@ cd allocator
 uv sync --all-extras
 
 # Or with pip
-pip install -e ".[complete]"
+uv sync --all-groups --all-extras
 ```
 
 3. **Set up pre-commit hooks**
@@ -158,24 +158,28 @@ import pytest
 import pandas as pd
 from allocator import cluster
 
+
 def test_cluster_basic():
     """Test basic clustering functionality."""
-    data = pd.DataFrame({
-        'longitude': [100.5, 100.6, 100.7],
-        'latitude': [13.7, 13.8, 13.9],
-    })
-    
+    data = pd.DataFrame(
+        {
+            "longitude": [100.5, 100.6, 100.7],
+            "latitude": [13.7, 13.8, 13.9],
+        }
+    )
+
     result = cluster(data, n_clusters=2)
-    
-    assert result['n_clusters'] == 2
-    assert 'cluster' in result['data'].columns
-    assert len(result['data']) == 3
-    assert set(result['data']['cluster']) == {0, 1}
+
+    assert result["n_clusters"] == 2
+    assert "cluster" in result["data"].columns
+    assert len(result["data"]) == 3
+    assert set(result["data"]["cluster"]) == {0, 1}
+
 
 def test_cluster_invalid_input():
     """Test error handling for invalid input."""
-    data = pd.DataFrame({'invalid': [1, 2, 3]})
-    
+    data = pd.DataFrame({"invalid": [1, 2, 3]})
+
     with pytest.raises(KeyError, match="longitude"):
         cluster(data, n_clusters=2)
 ```
@@ -216,7 +220,7 @@ We follow semantic versioning (SemVer):
 
 ## Getting Help
 
-- **Questions**: [GitHub Discussions](https://github.com/geosensing/allocator/discussions)
+- **Questions**: [GitHub Discussions](https://github.com/geosensing/allocator/issues)
 - **Issues**: [GitHub Issues](https://github.com/geosensing/allocator/issues)  
 - **Documentation**: [docs.allocator.ai](https://geosensing.github.io/allocator/)
 - **Examples**: See `examples/` directory

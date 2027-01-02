@@ -2,6 +2,11 @@
 
 All notable changes to the allocator project are documented in this file.
 
+## [Unreleased]
+
+- Adopt shared Python 3.14 checks, package builds and Sphinx documentation.
+- A failed OSRM or legacy Google matrix request now raises an error instead of returning a partial matrix or no result.
+
 ## [1.3.0] - 2025-04-22
 
 ### Added
@@ -185,8 +190,8 @@ pip install 'allocator[all]'         # all optional features
 **New API Structure:**
 ```python
 # High-level functions
-allocator.cluster(data, n_clusters=3, method='kmeans')
-allocator.shortest_path(data, method='ortools') 
+allocator.cluster(data, n_clusters=3, method="kmeans")
+allocator.shortest_path(data, method="ortools")
 allocator.assign_to_closest(points, workers)
 
 # Specific algorithms
@@ -256,16 +261,10 @@ allocator.tsp_ortools(data)
 1. **Update data columns:**
    ```python
    # Old (v0.x)
-   data = pd.DataFrame({
-       'start_long': [...],
-       'start_lat': [...]
-   })
-   
+   data = pd.DataFrame({"start_long": [...], "start_lat": [...]})
+
    # New (v1.0)
-   data = pd.DataFrame({
-       'longitude': [...],
-       'latitude': [...]
-   })
+   data = pd.DataFrame({"longitude": [...], "latitude": [...]})
    ```
 
 2. **Update CLI usage:**
@@ -281,10 +280,12 @@ allocator.tsp_ortools(data)
    ```python
    # Old
    from allocator.cluster_kmeans import main
+
    result = main(data, n_clusters=3)
-   
+
    # New
    import allocator
+
    result = allocator.cluster(data, n_clusters=3)
    ```
 

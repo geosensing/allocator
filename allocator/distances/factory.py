@@ -44,8 +44,7 @@ def get_distance_matrix(
             - osrm_base_url: Custom OSRM server URL for 'osrm' method
             - osrm_max_table_size: Chunk size for OSRM requests (default: 100)
             - duration: For Google methods, return duration instead of distance (default: True)
-            - travel_mode: For 'google_routes', one of "DRIVE", "BICYCLE", "WALK",
-                           "TWO_WHEELER", "TRANSIT" (default: "DRIVE")
+            - travel_mode: For 'google_routes', one of "DRIVE", "BICYCLE", "WALK", "TWO_WHEELER", "TRANSIT" (default: "DRIVE")
 
     Returns:
         Distance matrix as numpy array with shape [len(points_from), len(points_to)]

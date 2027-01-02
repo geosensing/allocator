@@ -203,7 +203,7 @@ points, raw_data = load_and_prepare_data(city, sample_size=200)  # Larger analys
 ```python
 # Add new clustering parameters
 n_clusters_list = [3, 5, 7, 10]  # Test more cluster counts
-distance_methods = ['euclidean', 'haversine', 'osrm']  # Add OSRM
+distance_methods = ["euclidean", "haversine", "osrm"]  # Add OSRM
 ```
 
 ## 🔗 Next Steps

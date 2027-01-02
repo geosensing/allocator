@@ -853,7 +853,7 @@ This run analyzed road network data for Delhi, India and Chonburi, Thailand usin
 - [Executive Summary](comparisons/reports/executive_summary.html)
 - [Delhi Analysis](delhi/)
 - [Chonburi Analysis](chonburi/)
-- [Source Code](../scripts/)
+- [Source Code](../../scripts/)
 """
 
     readme_path = output_dir / "README.md"

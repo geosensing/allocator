@@ -6,8 +6,10 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 import numpy as np
+import requests
 
 from allocator.distances import get_distance_matrix, google_routes_distance_matrix
+from allocator.distances.external_apis import google_distance_matrix
 
 
 class TestDistanceMatrix(unittest.TestCase):
@@ -254,6 +256,29 @@ class TestProgressCallback(unittest.TestCase):
         self.assertEqual(len(progress_calls), 1)
         self.assertEqual(progress_calls[0][0], 1)
         self.assertEqual(progress_calls[0][1], 1)
+
+    @patch("allocator.distances.external_apis.requests.get")
+    def test_osrm_blocks_preserve_order(self, mock_get):
+        responses = [MagicMock(status_code=200) for _ in range(4)]
+        for response, duration in zip(responses, [0, 7, 10, 0], strict=True):
+            response.json.return_value = {"durations": [[duration]]}
+        mock_get.side_effect = responses
+        matrix = get_distance_matrix(self.geo_points, method="osrm", osrm_max_table_size=1)
+        np.testing.assert_array_equal(matrix, [[0, 7], [10, 0]])
+
+    @patch("allocator.distances.external_apis.requests.get")
+    def test_osrm_failure_never_returns_a_partial_matrix(self, mock_get):
+        first = MagicMock(status_code=200)
+        first.json.return_value = {"durations": [[0]]}
+        mock_get.side_effect = [first, MagicMock(status_code=503)]
+        with self.assertRaises(requests.HTTPError):
+            get_distance_matrix(self.geo_points, method="osrm", osrm_max_table_size=1)
+
+    @patch("allocator.distances.external_apis.googlemaps.Client")
+    def test_google_failure_never_returns_a_partial_matrix(self, client):
+        client.return_value.distance_matrix.side_effect = RuntimeError("service unavailable")
+        with self.assertRaisesRegex(ValueError, "service unavailable"):
+            google_distance_matrix(self.geo_points, api_key="test")
 
 
 class TestGoogleRoutesAPI(unittest.TestCase):

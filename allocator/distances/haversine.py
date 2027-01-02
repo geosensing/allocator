@@ -30,8 +30,10 @@ def _haversine_single(lat1: float, lon1: float, lat2: float, lon2: float) -> flo
     Compute haversine distance between two points in meters.
 
     Args:
-        lat1, lon1: First point coordinates in degrees
-        lat2, lon2: Second point coordinates in degrees
+        lat1: First latitude in degrees
+        lon1: First longitude in degrees
+        lat2: Second latitude in degrees
+        lon2: Second longitude in degrees
 
     Returns:
         Distance in meters
