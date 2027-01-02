@@ -226,7 +226,7 @@ def plot_clusters_interactive(
     title: str = "Interactive Clustering Results",
     save_path: str | None = None,
     tiles: str = "CartoDB positron",
-) -> "folium.Map":
+) -> folium.Map:
     """
     Create an interactive map visualization of clustering results using folium.
 
@@ -370,7 +370,7 @@ def plot_route_interactive(
     title: str = "Interactive Route",
     save_path: str | None = None,
     tiles: str = "CartoDB positron",
-) -> "folium.Map":
+) -> folium.Map:
     """
     Create an interactive map visualization of TSP/routing results using folium.
 
@@ -494,7 +494,7 @@ def plot_route_interactive(
 
 
 def _add_straight_line_route(
-    m: "folium.Map", route_points: np.ndarray, route_order: list[int]
+    m: folium.Map, route_points: np.ndarray, route_order: list[int]
 ) -> None:
     """Add straight line connections between route points."""
     ordered_points = route_points[route_order]
