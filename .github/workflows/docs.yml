@@ -27,8 +27,8 @@ jobs:
         enable-cache: true
         cache-dependency-glob: "uv.lock"
     
-    - name: Set up Python 3.13
-      run: uv python install 3.13
+    - name: Set up Python 3.14
+      run: uv python install 3.14
 
     # Installed from the lock, like every job in ci.yml. Resolving fresh here is
     # what broke this workflow: markdown-it-py released a version without
